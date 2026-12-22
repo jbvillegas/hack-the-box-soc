@@ -28,3 +28,19 @@ This section covers **Sigma-to-Splunk query translation and validation**:
 4. **Config file customization** – The section notes that analysts frequently need to modify Sigma's config files inside `C:\Tools\sigma-0.21\tools\config` so the generated SIEM queries are readily usable.
 5. **Section question workflow** – Translate `C:\Rules\sigma\file_event_win_app_dropping_archive.yml` into Splunk SPL with `sigmac`, run the resulting query in Splunk at `http://[Target IP]:8000` → **Search & Reporting**, and extract the `TargetFilename` value from the returned event.
 
+## What I did
+
+- Reviewed how `sigmac` translates Sigma rules into Splunk SPL using `-t splunk` and the Splunk config `-c .\config\splunk-windows.yml`.
+- Reviewed Example 1: translating `proc_access_win_lsass_dump_comsvcs_dll.yml` and validating the resulting SPL query in Splunk to detect LSASS memory dumping via `rundll32.exe` and `comsvcs.dll`.
+- Reviewed Example 2: translating `proc_creation_win_notepad_susp_child.yml` and validating the resulting SPL query in Splunk to detect `notepad.exe` spawning suspicious child processes.
+- Noted the need to sometimes adjust Sigma config files in `C:\Tools\sigma-0.21\tools\config` for environment-specific SIEM compatibility.
+- For Question 1, reviewed the workflow: run `sigmac -t splunk` against `C:\Rules\sigma\file_event_win_app_dropping_archive.yml` with the Splunk Windows config, paste the generated SPL into Splunk's **Search & Reporting** app, and read the `TargetFilename` field from the matching event.
+
+## What I learned
+
+- Sigma rules can be translated into Splunk SPL using `sigmac -t splunk <rule.yml> -c .\config\splunk-windows.yml`.
+- `sigmac` outputs a ready-to-use SPL query that can be pasted directly into Splunk's **Search & Reporting** application.
+- The Splunk config file (`splunk-windows.yml`) is critical for mapping Sigma fields to Windows/Splunk event fields.
+- Sigma's field abstractions (e.g., `TargetImage`, `SourceImage`, `ParentImage`, `Image`, `CallTrace`) translate cleanly into Splunk field searches.
+- Sigma config files often require tuning depending on the SIEM and log source; this is expected in real-world deployments.
+- The section question requires translating `file_event_win_app_dropping_archive.yml` to SPL, executing it in Splunk, and extracting the `TargetFilename` value from the returned event.
